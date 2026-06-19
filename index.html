@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340;0,9..144,460;0,9..144,560;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-analytics.js"></script>
 <style>
   :root{
     --mist:#F1F6F1;
@@ -450,9 +452,9 @@
         <h1 style="font-size:2rem">Y-SERA overall readiness dashboard</h1>
         <p>An overview of participants' social entrepreneurship readiness based on completed Y-SERA assessments.</p>
       </div>
-      <p class="shared-note">
+      <p class="shared-note" id="shared-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 20h5v-1a4 4 0 0 0-3-3.87M9 20H4v-1a4 4 0 0 1 3-3.87M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm5 5a3 3 0 1 0-6 0M5 12a3 3 0 1 1 6 0"/></svg>
-        This data is shared across everyone using this tool, and anonymised by name where possible.
+        <span id="shared-note-text">This data is shared across everyone using this tool, and anonymised by name where possible.</span>
       </p>
       <div class="dash-stats" id="dash-stats"><!-- injected --></div>
       <div class="charts-grid">
@@ -669,16 +671,77 @@ const MAX_SCORE = TOTAL_ITEMS*10; // 420
 
 /* =========================================================
    STORAGE HELPERS
+   ---------------------------------------------------------
+   This site can run two ways:
+   1) Pasted with a real FIREBASE_CONFIG below -> all visitors
+      share one live dashboard (Firestore).
+   2) Left as-is (no config) -> falls back to this browser's
+      own localStorage, so the site still works for solo
+      testing, but the dashboard only reflects this device.
 ========================================================= */
+
+// 1. Go to https://console.firebase.google.com -> Add project (free, no card needed)
+// 2. Build > Firestore Database > Create database (choose "Start in test mode" for now)
+// 3. Project settings (gear icon, top left) > General tab > Your apps > Web app ( </> )
+// 4. Copy the firebaseConfig values it gives you into the object below
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDS8ASjvu7WRPl3ukO6Gx6io_ade8jHm04",
+  authDomain: "y-sera.firebaseapp.com",
+  projectId: "y-sera",
+  storageBucket: "y-sera.firebasestorage.app",
+  messagingSenderId: "157911698435",
+  appId: "1:157911698435:web:5f23080adbdb7d4a9c5236"
+};
+
+let db = null;
+let firebaseReady = false;
+try{
+  if(typeof firebase !== 'undefined' && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY"){
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
+    firebaseReady = true;
+  }
+}catch(e){ console.error('Firebase init failed, falling back to localStorage', e); }
+
+// A stable per-browser ID, used to scope "personal" data (profile, in-progress
+// answers, history) when there's no real login system.
+function getDeviceId(){
+  let id = localStorage.getItem('ysera-device-id');
+  if(!id){
+    id = 'd_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+    localStorage.setItem('ysera-device-id', id);
+  }
+  return id;
+}
+
 async function storageGet(key, shared){
+  if(firebaseReady){
+    try{
+      const coll = shared ? 'ysera-shared' : 'ysera-personal';
+      const docId = shared ? key : (getDeviceId() + '__' + key);
+      const snap = await db.collection(coll).doc(docId).get();
+      return snap.exists ? JSON.parse(snap.data().value) : null;
+    }catch(e){ console.error('Firestore get failed', key, e); return null; }
+  }
   try{
-    const r = await window.storage.get(key, !!shared);
-    return r ? JSON.parse(r.value) : null;
+    const raw = localStorage.getItem((shared ? 'shared:' : 'personal:') + key);
+    return raw ? JSON.parse(raw) : null;
   }catch(e){ return null; }
 }
+
 async function storageSet(key, value, shared){
-  try{ await window.storage.set(key, JSON.stringify(value), !!shared); return true; }
-  catch(e){ console.error('storage set failed', key, e); return false; }
+  if(firebaseReady){
+    try{
+      const coll = shared ? 'ysera-shared' : 'ysera-personal';
+      const docId = shared ? key : (getDeviceId() + '__' + key);
+      await db.collection(coll).doc(docId).set({ value: JSON.stringify(value), updatedAt: new Date().toISOString() });
+      return true;
+    }catch(e){ console.error('Firestore set failed', key, e); return false; }
+  }
+  try{
+    localStorage.setItem((shared ? 'shared:' : 'personal:') + key, JSON.stringify(value));
+    return true;
+  }catch(e){ console.error('localStorage set failed', key, e); return false; }
 }
 
 function genId(){ return 'p_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
@@ -1013,7 +1076,21 @@ function renderDimensionCards(targetId){
 ========================================================= */
 let chartBarRef = null, chartPieRef = null;
 
+function updateSharedNote(){
+  const el = document.getElementById('shared-note-text');
+  const note = document.getElementById('shared-note');
+  if(!el) return;
+  if(firebaseReady){
+    el.textContent = 'This data is shared live across everyone using this site, and anonymised by name where possible.';
+    note.style.color = 'var(--ink-soft)';
+  } else {
+    el.textContent = 'Demo mode: Firebase isn\'t configured yet, so this dashboard only reflects results saved on this browser/device, not other visitors.';
+    note.style.color = 'var(--clay)';
+  }
+}
+
 async function renderDashboard(){
+  updateSharedNote();
   const dash = (await storageGet('ysera-dashboard', true)) || {participants:[]};
   const list = dash.participants || [];
 
