@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Y-SERA Tools [cite: 3, 4]</title>
+    <style>
+        :root {
+            --primary-color: #2b5c8f;
+            --secondary-color: #4ca154;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        header {
+            background-color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-left: 20px;
+        }
+        main {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        h1, h2, h3 { color: var(--primary-color); }
+        .page { display: none; }
+        .page.active { display: block; }
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+        .btn:hover { background-color: #3d8243; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        td:nth-child(2) { text-align: left; }
+        .radio-group input { transform: scale(1.2); cursor: pointer; }
+        .dimension-nav { display: flex; justify-content: space-between; margin-top: 20px; }
+        .result-box, .dashboard-box {
+            background: #e9f2fb;
+            padding: 20px;
+            border-left: 5px solid var(--primary-color);
+            margin-bottom: 20px;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>Y-SERA [cite: 3]</h2>
+        <nav>
+            <button onclick="showPage('home-page')">Home [cite: 163]</button>
+            <button onclick="showPage('dashboard-page')">Dashboard [cite: 163]</button>
+        </nav>
+    </header>
+
+    <main>
+        <div id="home-page" class="page active">
+            <h1>Discover Your Readiness for Social Entrepreneurship [cite: 8]</h1>
+            <p>Y-SERA is a web-based assessment tool that helps youth-preneurs identify their readiness to engage in social entrepreneurship. [cite: 10] Through a 10-point self-assessment scale, Y-SERA evaluates readiness across seven key dimensions and classifies participants into three levels: Low, Moderate, and High Readiness. [cite: 11]</p>
+            
+            <button class="btn" onclick="startAssessment()">Start Assessment [cite: 13]</button>
+            
+            <div class="dashboard-box" style="margin-top: 30px;">
+                <h3>Community Readiness Preview</h3>
+                <p><strong>Total Participants Assessed:</strong> 150 Participants [cite: 141]</p>
+                <ul>
+                    <li>Low Readiness: 35 participants [cite: 143]</li>
+                    <li>Moderate Readiness: 78 participants [cite: 144]</li>
+                    <li>High Readiness: 37 participants [cite: 144]</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="assessment-page" class="page">
+            <h2 id="dimension-title"></h2>
+            <p id="dimension-desc"></p>
+            <form id="assessment-form">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NO. [cite: 38]</th>
+                            <th>ITEMS [cite: 39]</th>
+                            <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
+                        </tr>
+                    </thead>
+                    <tbody id="questions-body">
+                        </tbody>
+                </table>
+            </form>
+            <div class="dimension-nav">
+                <button class="btn" id="prev-btn" onclick="navigateDimension(-1)" style="background-color:#888;">Previous</button>
+                <button class="btn" id="next-btn" onclick="navigateDimension(1)">Next</button>
+            </div>
+        </div>
+
+        <div id="results-page" class="page">
+            <h2>Your Social Entrepreneurship Readiness Result [cite: 74]</h2>
+            <h3 id="total-score-display"></h3>
+            
+            <div id="result-low" class="result-box" style="display:none;">
+                <h3>Low Readiness: You're Just Getting Started! [cite: 76, 78]</h3>
+                <p>Thank you for completing the Y-SERA assessment. Based on your score, you are currently at the early stage of your social entrepreneurship journey. [cite: 79] This indicates that you may still be developing your understanding of social issues, entrepreneurial skills, access to resources, and confidence to start a social enterprise. [cite: 80]</p>
+                <p>At this stage, it is important to build a strong foundation by increasing your exposure to social entrepreneurship concepts and practices. [cite: 81] You are encouraged to: [cite: 82]</p>
+                <ul>
+                    <li>Participate in introductory social entrepreneurship workshops and training programmes. [cite: 83]</li>
+                    <li>Attend seminars, webinars, and community engagement activities related to social innovation and community development. [cite: 84]</li>
+                    <li>Seek guidance from mentors, lecturers, trainers, or experienced social entrepreneurs. [cite: 85]</li>
+                    <li>Volunteer with non-governmental organisations (NGOs), community-based organisations, or social enterprises to gain practical exposure. [cite: 86]</li>
+                    <li>Improve your knowledge of business planning, marketing, financial management, and social impact creation. [cite: 87]</li>
+                </ul>
+                <h4>Recommended Malaysian Programmes and Agencies: [cite: 88]</h4>
+                <ul>
+                    <li>Institut Keusahawanan Negara (INSKEN) [cite: 89]</li>
+                    <li>SME Corp Malaysia Entrepreneurship Development Programmes [cite: 90]</li>
+                    <li>TEKUN Nasional Entrepreneurship Training [cite: 90]</li>
+                    <li>Youth and Sports Ministry (KBS) Youth Development Programmes [cite: 91]</li>
+                    <li>University-based entrepreneurship centres and social innovation initiatives [cite: 92]</li>
+                </ul>
+                <p><strong>Your Next Goal:</strong> Focus on learning, building awareness, and gaining practical experience before launching a social enterprise. [cite: 93]</p>
+            </div>
+
+            <div id="result-mod" class="result-box" style="display:none;">
+                <h3>Moderate Readiness: You're on the Right Path! [cite: 95, 97]</h3>
+                <p>Well done. Your Y-SERA score indicates that you have developed a reasonable level of readiness for social entrepreneurship. [cite: 98] You already possess some understanding of social issues, entrepreneurial thinking, and the motivation to create positive social impact. [cite: 99] However, there are still areas that can be strengthened to increase your chances of success. [cite: 100]</p>
+                <p>At this stage, you should focus on enhancing your practical skills and expanding your professional network. You are encouraged to: [cite: 101]</p>
+                <ul>
+                    <li>Participate in advanced entrepreneurship and social innovation training programmes. [cite: 102]</li>
+                    <li>Develop and validate a social enterprise idea that addresses a specific community need. [cite: 103]</li>
+                    <li>Build partnerships with community organisations, NGOs, local authorities, and industry players. [cite: 104]</li>
+                    <li>Strengthen your knowledge of business sustainability, impact measurement, and resource mobilisation. [cite: 105]</li>
+                    <li>Seek mentorship from successful entrepreneurs and social enterprise founders. [cite: 106]</li>
+                    <li>Participate in pitching competitions, innovation challenges, and entrepreneurship boot camps. [cite: 106]</li>
+                </ul>
+                <h4>Recommended Malaysian Programmes and Agencies: [cite: 107]</h4>
+                <ul>
+                    <li>INSKEN Business Coaching Programme [cite: 108]</li>
+                    <li>SME Corp Malaysia Business Accelerator Programmes [cite: 109]</li>
+                    <li>Cradle Fund Entrepreneurship Programmes [cite: 109]</li>
+                    <li>Yayasan Hasanah Community Development Initiatives [cite: 110]</li>
+                </ul>
+                <p><strong>Your Next Goal:</strong> Transform your ideas into actionable projects and gain hands-on experience in creating sustainable social impact. [cite: 111]</p>
+            </div>
+
+            <div id="result-high" class="result-box" style="display:none;">
+                <h3>High Readiness: You're Ready to Make a Difference! [cite: 113, 115]</h3>
+                <p>Congratulations. Your Y-SERA score demonstrates a high level of readiness for social entrepreneurship. [cite: 116] You possess strong social awareness, entrepreneurial motivation, relevant knowledge, access to resources, and the mindset needed to create meaningful social impact. [cite: 117] You are well-positioned to move beyond preparation and begin implementing your social enterprise initiatives. [cite: 118]</p>
+                <p>At this stage, you should focus on execution, growth, and long-term sustainability. You are encouraged to: [cite: 119]</p>
+                <ul>
+                    <li>Develop and launch your social enterprise or expand an existing initiative. [cite: 120]</li>
+                    <li>Participate in incubation and acceleration programmes to strengthen your business model. [cite: 121]</li>
+                    <li>Apply for grants, funding opportunities, and impact investment programmes. [cite: 122]</li>
+                    <li>Establish strategic partnerships with government agencies, corporations, NGOs, and community stakeholders. [cite: 122]</li>
+                    <li>Measure and report your social impact to demonstrate value and attract support. [cite: 123]</li>
+                    <li>Mentor and inspire other aspiring social entrepreneurs within your community. [cite: 124]</li>
+                </ul>
+                <h4>Recommended Malaysian Programmes and Agencies: [cite: 125]</h4>
+                <ul>
+                    <li>Cradle Fund Grant and Startup Support Initiatives [cite: 126]</li>
+                    <li>SME Corp Malaysia Business Expansion Programmes [cite: 128]</li>
+                    <li>Malaysia Digital Economy Corporation (MDEC) Entrepreneurship Programmes [cite: 129]</li>
+                    <li>Yayasan Hasanah Social Impact Funding Opportunities [cite: 129]</li>
+                    <li>Corporate Social Responsibility (CSR) and ESG Partnership Initiatives [cite: 130]</li>
+                </ul>
+                <p><strong>Your Next Goal:</strong> Scale your social enterprise, strengthen your impact, and become a catalyst for positive social change in Malaysia. [cite: 131]</p>
+            </div>
+
+            <button class="btn" onclick="window.print()">Download My Result [cite: 133]</button>
+            <button class="btn" style="background-color:var(--primary-color);" onclick="showPage('home-page')">Return to Home [cite: 134]</button>
+        </div>
+
+        <div id="dashboard-page" class="page">
+            <h2>Y-SERA Overall Readiness Dashboard [cite: 137]</h2>
+            <p>This dashboard provides an overview of participants' social entrepreneurship readiness based on completed Y-SERA assessments. [cite: 139] The dashboard helps trainers and programme organisers understand the overall readiness profile of participating youth. [cite: 149] This information can support the planning of suitable training, mentoring, and development activities for different readiness groups. [cite: 150]</p>
+            
+            <div class="dashboard-box">
+                <h3>1) Total Participants Assessed [cite: 141]</h3>
+                <p>150 Participants [cite: 141]</p>
+                
+                <h3>2) Readiness Level Distribution [cite: 142]</h3>
+                <ul>
+                    <li>Low Readiness: 35 participants [cite: 143]</li>
+                    <li>Moderate Readiness: 78 participants [cite: 144]</li>
+                    <li>High Readiness: 37 participants [cite: 144]</li>
+                </ul>
+
+                <h3>3) Key Features of Y-SERA [cite: 152]</h3>
+                <ul>
+                    <li>Seven readiness dimensions related to social entrepreneurship [cite: 153]</li>
+                    <li>10-point self-assessment scale [cite: 154]</li>
+                    <li>Three readiness levels: Low, Moderate, and High [cite: 156]</li>
+                    <li>Level-based recommendations for youth-preneurs [cite: 157]</li>
+                    <li>Web-based access for online assessment and results monitoring [cite: 159]</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Y-SERA: Youth Social Entrepreneurship Readiness Assessment Tool [cite: 161]</p>
+        <p>Supporting youth-preneurs in understanding their readiness for social entrepreneurship. [cite: 162]</p>
+    </footer>
+
+    <script>
+        // Assessment Data structure mapping the PDF contents
+        const dimensions = [
+            {
+                title: "SOCIAL AWARENESS [cite: 35]",
+                desc: "Social awareness is the ability to understand how other people feel, think, and what they may need. [cite: 36] It helps a person show empathy, communicate well, and build positive relationships with others. [cite: 37]",
+                questions: [
+                    "I consider how my business or entrepreneurial decisions may affect other people. [cite: 41]",
+                    "I can recognise the emotions of people around me. [cite: 41]",
+                    "I am sensitive to the feelings and concerns of others. [cite: 41]",
+                    "I am aware of the challenges faced by people in my community. [cite: 41]",
+                    "I am motivated to contribute to positive social change. [cite: 41]",
+                    "I care about the well-being of others when developing an entrepreneurial idea. [cite: 41]"
+                ]
+            },
+            {
+                title: "SOCIAL ENTREPRENEURIAL RESOURCES [cite: 42]",
+                desc: "Social entrepreneurial resources refer to the support and assets needed to start and grow a social enterprise. [cite: 43] These resources include money, skills, knowledge, networks, mentors, community support, and institutional assistance. [cite: 44] They help social entrepreneurs identify social problems, develop business solutions, and create positive impact for the community. [cite: 45]",
+                questions: [
+                    "I am aware of financial support or funding opportunities available for starting a social enterprise. [cite: 46]",
+                    "I know where to look for funding or financial support to start a social enterprise. [cite: 46]",
+                    "I believe I can obtain sufficient financial support to develop a social enterprise idea. [cite: 46]",
+                    "I have received entrepreneurship education through school, university, or other formal learning programmes. [cite: 46]",
+                    "I have learned how entrepreneurship can be used to address social challenges. [cite: 46]",
+                    "I have participated in entrepreneurship training, workshops, or programmes outside formal education. [cite: 46]"
+                ]
+            },
+            {
+                title: "SOCIAL MOTIVATION [cite: 47]",
+                desc: "Social motivation refers to the inner drive that encourages individuals to become involved in social entrepreneurship. [cite: 48] It may come from a desire to help others, solve community problems, create positive social impact, or achieve personal fulfilment. [cite: 49] In social entrepreneurship, motivation is important because it pushes individuals to act and sustain their efforts despite challenges. [cite: 50]",
+                questions: [
+                    "Creating positive change in the community gives me a sense of personal accomplishment. [cite: 51]",
+                    "I am motivated when my efforts contribute to improving the lives of others. [cite: 51]",
+                    "Making a meaningful social impact is important to me when pursuing entrepreneurial activities. [cite: 51]",
+                    "I am willing to stay committed to projects that address social issues. [cite: 51]",
+                    "Helping disadvantaged individuals or communities motivates me to become an entrepreneur. [cite: 51]",
+                    "Knowing that my business can create positive social change gives me a strong sense of purpose. [cite: 51]"
+                ]
+            },
+            {
+                title: "SOCIAL ENTREPRENEURIAL MINDSET [cite: 52]",
+                desc: "Social entrepreneurial mindset refers to the way individuals think and act when solving social problems through entrepreneurship. [cite: 53] It includes creativity, confidence, persistence, independent thinking, and the willingness to take calculated risks. [cite: 54] This mindset helps individuals identify opportunities, develop innovative ideas, adapt to challenges, and create meaningful social impact through business activities. [cite: 55]",
+                questions: [
+                    "I am willing to think independently when making decisions, even if my ideas differ from others. [cite: 56]",
+                    "I am willing to take calculated risks to create positive social impact. [cite: 56]",
+                    "I am passionate about using entrepreneurship to address social and community issues. [cite: 56]",
+                    "I enjoy generating creative ideas to solve social problems. [cite: 56]",
+                    "I can turn ideas into practical actions that create social value. [cite: 57]",
+                    "I remain determined when facing challenges in achieving social goals. [cite: 57]"
+                ]
+            },
+            {
+                title: "SOCIAL ENTREPRENEURIAL KNOWLEDGE [cite: 58]",
+                desc: "Social entrepreneurial knowledge refers to an individual's understanding of how to start, manage, and grow a social enterprise. [cite: 59] It includes knowledge of identifying social and business opportunities, marketing products or services, managing finances, organizing business activities, and creating social impact. [cite: 60] This knowledge can be gained through education, training, workshops, or real business experience. [cite: 61]",
+                questions: [
+                    "I have sufficient knowledge of business management to support a social enterprise. [cite: 62]",
+                    "I know how to organize and manage the operations of a social enterprise effectively. [cite: 62]",
+                    "I understand how to develop and commercialize a social enterprise idea. [cite: 62]",
+                    "I have knowledge of marketing strategies to promote products or services that create social impact. [cite: 62]",
+                    "I know how to identify and access resources such as funding, grants, or support programs for social enterprises. [cite: 62]",
+                    "I understand the legal and regulatory requirements involved in establishing a social enterprise. [cite: 62]"
+                ]
+            },
+            {
+                title: "ROLE-MODEL [cite: 63]",
+                desc: "A role model is someone who inspires, guides, and supports individuals in their entrepreneurial journey. [cite: 64] In social entrepreneurship, role models can help build confidence, develop positive values, and learn how challenges can be turned into opportunities to create social impact. [cite: 65]",
+                questions: [
+                    "Exposure to role models encourages interest in social entrepreneurship. [cite: 66]",
+                    "Entrepreneurs who create positive social impact motivate the pursuit of social entrepreneurship. [cite: 67]",
+                    "Successful social entrepreneurs influence future career direction. [cite: 67]",
+                    "Guidance from a mentor or experienced social entrepreneur would improve readiness for social entrepreneurship. [cite: 67]",
+                    "Learning about successful social entrepreneurs increases interest in social entrepreneurship. [cite: 67]",
+                    "Learning how social entrepreneurs overcome difficulties helps prepare for future challenges. [cite: 67]"
+                ]
+            },
+            {
+                title: "PRIOR EXPERIENCE [cite: 68]",
+                desc: "Prior experience refers to previous involvement in activities related to social issues, such as volunteering, community work, or working with social organisations. [cite: 69] These experiences can help develop the knowledge, skills, and confidence needed to prepare for social entrepreneurship. [cite: 70]",
+                questions: [
+                    "Prior experience with social issues increases readiness for social entrepreneurship. [cite: 71]",
+                    "Volunteering with social organizations strengthens the ability to solve social problems through business. [cite: 71]",
+                    "Understanding how social organizations function helps prepare individuals for social entrepreneurship. [cite: 71]",
+                    "Familiarity with societal challenges contributes to the motivation to create social impact through business. [cite: 71]",
+                    "Hands-on involvement in solving social issues enhances entrepreneurial thinking for social good. [cite: 71]",
+                    "Early exposure to business activities, such as helping in a family business, contributes to entrepreneurial readiness. [cite: 71]"
+                ]
+            }
+        ];
+
+        let currentDimensionIndex = 0;
+        let userScores = {}; // To store answers: { "dimIndex_qIndex": score }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function startAssessment() {
+            currentDimensionIndex = 0;
+            userScores = {}; // Reset scores
+            loadDimension(currentDimensionIndex);
+            showPage('assessment-page');
+        }
+
+        function loadDimension(index) {
+            const dim = dimensions[index];
+            document.getElementById('dimension-title').innerText = `Dimension ${index + 1} of 7: ${dim.title}`;
+            document.getElementById('dimension-desc').innerText = dim.desc;
+            
+            const tbody = document.getElementById('questions-body');
+            tbody.innerHTML = ''; // Clear previous questions
+            
+            dim.questions.forEach((q, qIndex) => {
+                let row = `<tr><td>${qIndex + 1}</td><td>${q}</td>`;
+                for(let i = 1; i <= 10; i++) {
+                    // Check if already answered to retain state
+                    const key = `${index}_${qIndex}`;
+                    const isChecked = userScores[key] === i ? 'checked' : '';
+                    row += `<td class="radio-group">
+                                <input type="radio" name="q_${index}_${qIndex}" value="${i}" ${isChecked} onchange="saveScore(${index}, ${qIndex}, ${i})">
+                            </td>`;
+                }
+                row += `</tr>`;
+                tbody.innerHTML += row;
+            });
+
+            // Update button states
+            document.getElementById('prev-btn').style.display = index === 0 ? 'none' : 'inline-block';
+            
+            if (index === dimensions.length - 1) {
+                document.getElementById('next-btn').innerText = 'Submit Assessment';
+                document.getElementById('next-btn').classList.add('submit-btn');
+            } else {
+                document.getElementById('next-btn').innerText = 'Next';
+                document.getElementById('next-btn').classList.remove('submit-btn');
+            }
+        }
+
+        function saveScore(dimIndex, qIndex, val) {
+            userScores[`${dimIndex}_${qIndex}`] = parseInt(val);
+        }
+
+        function navigateDimension(step) {
+            // Optional: Add validation here to ensure all questions in current dimension are answered
+            
+            if (step === 1 && currentDimensionIndex === dimensions.length - 1) {
+                calculateResults();
+            } else {
+                currentDimensionIndex += step;
+                loadDimension(currentDimensionIndex);
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function calculateResults() {
+            let totalScore = 0;
+            // Sum all scores
+            for (const key in userScores) {
+                totalScore += userScores[key];
+            }
+
+            // Hide all result boxes initially
+            document.getElementById('result-low').style.display = 'none';
+            document.getElementById('result-mod').style.display = 'none';
+            document.getElementById('result-high').style.display = 'none';
+
+            // Display Logic based on threshold provided in PDF
+            if (totalScore <= 164) {
+                document.getElementById('result-low').style.display = 'block';
+            } else if (totalScore <= 287) {
+                document.getElementById('result-mod').style.display = 'block';
+            } else {
+                document.getElementById('result-high').style.display = 'block';
+            }
+
+            document.getElementById('total-score-display').innerText = `Total Score: ${totalScore} [cite: 75, 94, 112]`;
+            showPage('results-page');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
